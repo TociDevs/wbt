@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Browser</title>
+  <link rel="icon" type="image/png" href="world-icon.png" />
+  <style>
+    :root {
+      --blue-dark: #0a2540;
+      --blue-main: #0f3d6e;
+      --blue-accent: #1d4ed8;
+      --green-main: #16a34a;
+      --green-bright: #22c55e;
+      --green-soft: #dcfce7;
+      --white: #ffffff;
+      --text-dark: #0a2540;
+      --text-muted: #334e68;
+      --border-soft: #cde7d8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text-dark);
+      background: linear-gradient(180deg, var(--blue-main) 0%, var(--blue-dark) 100%);
+      line-height: 1.72;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: var(--blue-accent); font-weight: 600; }
+    a:hover { color: var(--green-main); }
+    .hidden { display: none !important; }
+
+    .navbar {
+      background-color: var(--blue-dark);
+      color: var(--white);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand-link { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-globe { width: 36px; height: 36px; object-fit: contain; }
+    .brand-wordmark {
+      height: 32px; width: auto; object-fit: contain;
+      background: var(--white); padding: 3px 8px; border-radius: 6px;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .nav-links button, .nav-links a {
+      background: none; border: none; color: var(--white); text-decoration: none;
+      font-family: inherit; font-size: 0.92rem; font-weight: 500; cursor: pointer;
+      padding: 4px 6px; border-radius: 5px; transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .nav-links button:hover, .nav-links a:hover, .nav-links button.active {
+      color: #86efac; background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn-contact-nav {
+      border: 1.5px solid var(--white); color: var(--white); text-decoration: none;
+      padding: 7px 14px; border-radius: 6px; font-size: 0.88rem; font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-contact-nav:hover { background-color: var(--white); color: var(--blue-dark); }
+
+    .lang-switcher {
+      display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 7px; overflow: hidden;
+    }
+    .lang-btn {
+      background: transparent; border: none; color: var(--white); font-family: inherit;
+      font-size: 0.8rem; font-weight: 700; padding: 6px 10px; cursor: pointer;
+    }
+    .lang-btn.active { background-color: var(--green-bright); color: var(--blue-dark); }
+
+    #view-home {
+      flex: 1 0 auto; display: flex; flex-direction: column;
+      background: linear-gradient(180deg, var(--blue-main) 0%, var(--blue-dark) 100%);
+    }
+
+    .hero-section {
+      flex: 1 0 auto; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(180deg, var(--blue-main) 0%, var(--blue-dark) 100%);
+      color: var(--white); text-align: center; padding: 72px 24px 80px;
+    }
+
+    .hero-container { max-width: 780px; margin: 0 auto; }
+    .hero-logo-box {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--white); padding: 10px 22px; border-radius: 14px;
+      border: 2px solid var(--green-bright); margin-bottom: 24px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+    }
+    .hero-logo-box img { height: 54px; width: auto; object-fit: contain; }
+    .hero-section h1 { font-size: clamp(2.1rem, 4.8vw, 3.4rem); font-weight: 300; line-height: 1.2; margin-bottom: 16px; }
+    .hero-section p { font-size: 1.1rem; color: #dbeafe; max-width: 620px; margin: 0 auto 28px; }
+    .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    .btn-page-link {
+      background: rgba(255, 255, 255, 0.08); border: 1.5px solid var(--white); color: var(--white);
+      font-family: inherit; padding: 10px 18px; border-radius: 8px; font-weight: 600;
+      font-size: 0.92rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-page-link:hover { background-color: var(--white); color: var(--blue-dark); }
+
+    .subpage-view {
+      flex: 1 0 auto; background: linear-gradient(180deg, #f4fbf7 0%, #ffffff 45%);
+      padding: 48px 24px 72px;
+    }
+
+    .subpage-card {
+      max-width: 920px; margin: 0 auto; background: var(--white);
+      border: 1px solid var(--border-soft); border-left: 6px solid var(--green-main);
+      border-radius: 16px; padding: 36px 40px; box-shadow: 0 12px 30px rgba(10, 37, 64, 0.08);
+    }
+    .subpage-card.blue-accent { border-left-color: var(--blue-accent); }
+    .subpage-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-block; background: var(--green-soft); color: var(--green-main);
+      font-weight: 700; font-size: 0.8rem; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;
+    }
+    .badge.blue { background: #dbeafe; color: var(--blue-accent); }
+
+    .btn-back {
+      background-color: var(--blue-dark); color: var(--white); border: none; border-radius: 8px;
+      padding: 8px 14px; font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-back:hover { background-color: var(--green-main); }
+
+    .copyright-trigger-btn {
+      background-color: var(--green-soft); color: var(--blue-dark); border: 2px solid var(--green-main);
+      border-radius: 8px; padding: 10px 16px; font-family: inherit; font-size: 0.94rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px;
+    }
+    .copyright-trigger-btn:hover { background-color: var(--green-main); color: var(--white); }
+
+    .subpage-card h1 { font-size: 2rem; color: var(--blue-dark); margin-bottom: 14px; }
+    .subpage-card h2 { font-size: 1.32rem; color: var(--blue-main); margin-top: 22px; margin-bottom: 12px; }
+    .subpage-card h3 { font-size: 1.12rem; color: var(--green-main); margin-top: 12px; margin-bottom: 12px; }
+    .subpage-card p { color: var(--text-muted); margin-bottom: 15px; text-align: justify; }
+    .subpage-card ul { margin: 10px 0 18px 22px; color: var(--text-muted); }
+    .subpage-card li { margin-bottom: 8px; }
+
+    .legal-page-indicator {
+      font-size: 0.9rem; font-weight: 700; color: var(--blue-accent);
+      background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 8px;
+    }
+    .legal-content-box {
+      background: #f8fcfa; border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 26px 28px; margin: 16px 0 22px;
+    }
+    .legal-nav-controls {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-top: 18px;
+    }
+    .legal-step-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn-step {
+      background-color: var(--blue-accent); color: var(--white); border: none; border-radius: 8px;
+      padding: 9px 16px; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-step:hover:not(:disabled) { background-color: var(--green-main); }
+    .btn-step:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .page-dots-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .page-num-btn {
+      width: 38px; height: 36px; border-radius: 6px; border: 1px solid #cbd5e1;
+      background: var(--white); color: var(--blue-dark); font-family: inherit;
+      font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    }
+    .page-num-btn.active { background: var(--green-main); color: var(--white); border-color: var(--green-main); }
+
+    .creator-corner {
+      position: fixed; right: 18px; bottom: 18px; z-index: 999; background-color: var(--white);
+      border: 2px solid var(--blue-main); border-top: 4px solid var(--green-main);
+      border-radius: 14px; padding: 12px 16px; box-shadow: 0 12px 28px rgba(10, 37, 64, 0.18); max-width: 260px;
+    }
+    .creator-corner-title { font-size: 0.8rem; font-weight: 700; color: var(--blue-dark); margin-bottom: 8px; display: block; }
+    .creator-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .creator-links a {
+      text-decoration: none; font-size: 0.82rem; font-weight: 600; color: var(--white);
+      background-color: var(--blue-main); padding: 5px 10px; border-radius: 6px;
+    }
+    .creator-links a:hover { background-color: var(--green-main); color: var(--white); }
+
+    footer {
+      margin-top: auto; background-color: var(--blue-dark); color: #cbd5e1;
+      text-align: center; padding: 24px 20px 84px; font-size: 0.88rem;
+    }
+    footer p { margin-bottom: 6px; }
+    footer p:last-child { margin-bottom: 0; }
+    .footer-copyright-btn {
+      background: none; border: none; color: #86efac; font-family: inherit;
+      font-size: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+    }
+    .footer-copyright-btn:hover { color: var(--white); }
+    footer a { color: #86efac; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="#home" data-route="home" class="brand-link">
+        <img src="world-icon.png" alt="World Browser Icon" class="brand-globe" />
+        <img src="World.png" alt="World Browser" class="brand-wordmark" />
+      </a>
+    </div>
+
+    <nav class="nav-links">
+      <button type="button" data-route="home" class="active" id="navHome">Home</button>
+      <button type="button" data-route="about" id="navAbout">About</button>
+      <button type="button" data-route="tor" id="navTor">How Tor Works</button>
+      <button type="button" data-route="privacy" id="navPrivacy">Zero Data &amp; Cookies</button>
+      <button type="button" data-route="copyright" id="navCopyright">Copyright</button>
+      <a href="https://mail.google.com/mail/?view=cm&to=tocidevs@gmail.com" target="_blank" rel="noopener" id="navContact">Contact</a>
+    </nav>
+
+    <div class="nav-right">
+      <a href="https://mail.google.com/mail/?view=cm&to=tocidevs@gmail.com" target="_blank" rel="noopener" class="btn-contact-nav" id="btnContactGmail">
+        Gmail: tocidevs@gmail.com
+      </a>
+      <div class="lang-switcher" role="group" aria-label="Language selector">
+        <button type="button" class="lang-btn active" id="btnLangEn" onclick="setLang('en')">EN</button>
+        <button type="button" class="lang-btn" id="btnLangEs" onclick="setLang('es')">ES</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="view-home">
+    <section class="hero-section">
+      <div class="hero-container">
+        <div class="hero-logo-box">
+          <img src="World.png" alt="World Browser Logo" />
+        </div>
+        <h1 id="heroTitle">Thank You for Installing<br />World Browser.</h1>
+        <p id="heroSubtitle">
+          Browse with privacy and explore freely. World Browser is built to leave no persistent session data behind when closed and routes traffic through the Tor SOCKS5 proxy when active.
+        </p>
+        <div class="hero-actions">
+          <button type="button" data-route="about" class="btn-page-link" id="heroBtnAbout">About</button>
+          <button type="button" data-route="tor" class="btn-page-link" id="heroBtnTor">How Tor Works</button>
+          <button type="button" data-route="privacy" class="btn-page-link" id="heroBtnPrivacy">Zero Data &amp; Cookies</button>
+          <button type="button" data-route="copyright" class="btn-page-link" id="heroBtnCopyright">Copyright &amp; Rules</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="subpage-view hidden" id="view-about">
+    <div class="subpage-card">
+      <div class="subpage-top-bar">
+        <span class="badge" id="aboutBadge">Project Overview</span>
+        <button type="button" data-route="home" class="btn-back" id="backFromAbout">← Back to Home</button>
+      </div>
+      <h1 id="aboutHeading">About World Browser</h1>
+      <p id="aboutP1">World Browser is a private and ephemeral browser designed around clear session boundaries and clean visual presentation.</p>
+      <p id="aboutP2">Its concept draws inspiration from <a href="https://www.torproject.org/" target="_blank" rel="noopener">Tor</a> and privacy-focused browsing principles, paired with a blue, green, and white design.</p>
+      <h2 id="aboutCopyrightTitle">World Browser Copyright &amp; Videos</h2>
+      <p id="aboutCopyrightText">World Browser is protected by copyright. Videos can be made about World Browser under the rules below, and any unauthorized use of World Browser assets or software without permission can be reported. Click the button below to read the full notice.</p>
+      <button type="button" data-route="copyright" class="copyright-trigger-btn" id="openCopyrightFromAbout">© World Browser Copyright — Open Notice →</button>
+    </div>
+  </section>
+
+  <section class="subpage-view hidden" id="view-tor">
+    <div class="subpage-card blue-accent">
+      <div class="subpage-top-bar">
+        <span class="badge blue" id="torBadge">Network &amp; Relays</span>
+        <button type="button" data-route="home" class="btn-back" id="backFromTor">← Back to Home</button>
+      </div>
+      <h1 id="torHeading">How Tor Works &amp; Which Servers It Uses</h1>
+      <p id="torIntro"><a href="https://www.torproject.org/" target="_blank" rel="noopener">Tor</a> (The Onion Router) routes network traffic through multiple layers of encryption across volunteer-operated servers (relays/nodes) around the world so no single relay knows both your identity and your destination.</p>
+      <h2 id="torNodesHeading">Servers (Relays) in a Tor Circuit</h2>
+      <ul id="torNodesList">
+        <li><strong>Guard (Entry) Server:</strong> The first node your traffic connects to. It knows your IP address, but not the final website.</li>
+        <li><strong>Middle Relay:</strong> Passes encrypted traffic between the guard and exit relays without knowing either your IP or the final destination.</li>
+        <li><strong>Exit Relay:</strong> The final node sending traffic to the destination site. The destination sees the exit relay's IP rather than yours.</li>
+      </ul>
+      <p id="torProxyNote">World Browser configures the web engine to route through the local Tor SOCKS5 proxy (<code>127.0.0.1:9150</code>) and restricts non-proxied WebRTC UDP traffic when configured.</p>
+    </div>
+  </section>
+
+  <section class="subpage-view hidden" id="view-privacy">
+    <div class="subpage-card">
+      <div class="subpage-top-bar">
+        <span class="badge" id="privacyBadge">Ephemeral Session</span>
+        <button type="button" data-route="home" class="btn-back" id="backFromPrivacy">← Back to Home</button>
+      </div>
+      <h1 id="privacyHeading">How World Browser Stores No Data or Cookies</h1>
+      <p id="privacyIntro">World Browser is designed as an ephemeral session browser so browsing data is not kept permanently on disk after you exit:</p>
+      <ul id="privacyList">
+        <li><strong>No Persistent Cookies:</strong> The profile uses <code>NoPersistentCookies</code> so cookies are not saved as persistent data across sessions.</li>
+        <li><strong>Memory HTTP Cache:</strong> Cache is configured in memory (<code>MemoryHttpCache</code>) instead of persisting cached web files on disk.</li>
+        <li><strong>Isolated Temp Folder Deleted on Exit:</strong> Each session uses a temporary directory (<code>tempfile.mkdtemp</code>) that is removed with <code>shutil.rmtree</code> when the window closes.</li>
+      </ul>
+      <p id="privacyDisclaimer">Note: Deleting local session files on exit prevents local storage persistence, while visited websites and network endpoints still handle active connection traffic according to web protocols.</p>
+    </div>
+  </section>
+
+  <section class="subpage-view hidden" id="view-copyright">
+    <div class="subpage-card blue-accent">
+      <div class="subpage-top-bar">
+        <span class="badge blue" id="copyrightBadge">Copyright &amp; Consequences</span>
+        <span class="legal-page-indicator" id="legalPageCounter">Page 1 of 10</span>
+        <button type="button" data-route="home" class="btn-back" id="backFromCopyright">← Back to Home</button>
+      </div>
+      <h1 id="copyrightMainTitle">World Browser Copyright, Videos &amp; Unauthorized Use</h1>
+      <p id="copyrightSubtitle">Read the sections below explaining copyright ownership, how videos can be made about World Browser, why unauthorized use without the author's permission is prohibited, and what consequences apply.</p>
+      <div class="legal-content-box">
+        <h2 id="legalPageTitle"></h2>
+        <div id="legalPageBody"></div>
+      </div>
+      <div class="legal-nav-controls">
+        <div class="legal-step-btns">
+          <button type="button" class="btn-step" id="btnPrevLegalPage" onclick="changeLegalPage(-1)">← Previous Page</button>
+          <button type="button" class="btn-step" id="btnNextLegalPage" onclick="changeLegalPage(1)">Next Page →</button>
+        </div>
+        <a href="https://mail.google.com/mail/?view=cm&to=tocidevs@gmail.com" target="_blank" rel="noopener" id="legalContactLink">
+          Request Permission / Report Abuse (tocidevs@gmail.com)
+        </a>
+      </div>
+      <div class="page-dots-wrap" id="legalPageNumbers" aria-label="10 Pages Navigation"></div>
+    </div>
+  </section>
+
+  <aside class="creator-corner" aria-label="Creator Social Media">
+    <span class="creator-corner-title" id="creatorTitle">Creator Social Media:</span>
+    <div class="creator-links">
+      <a href="https://www.youtube.com/@TocinoPatio" target="_blank" rel="noopener">YouTube</a>
+      <a href="https://x.com/UnTocin0" target="_blank" rel="noopener">Twitter</a>
+      <a href="https://github.com/TociDevs" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </aside>
+
+  <footer>
+    <p>
+      <button type="button" class="footer-copyright-btn" data-route="copyright" id="footerCopyrightBtn">
+        © World Browser Copyright — Click here for details on videos, permissions &amp; consequences.
+      </button>
+    </p>
+    <p id="footerMeta">
+      Inspired by <a href="https://www.torproject.org/" target="_blank" rel="noopener">Tor</a> · Contact: <a href="https://mail.google.com/mail/?view=cm&to=tocidevs@gmail.com" target="_blank" rel="noopener">tocidevs@gmail.com</a>
+    </p>
+  </footer>
+
+  <script>
+    const legalPagesData = {
+      en: [
+        {
+          title: "Page 1 — Strict Intellectual Property Sovereignty Over World Browser",
+          body: `<h3>Page 1 — Strict Intellectual Property Sovereignty Over World Browser</h3>
+          <p>Every single line of code, graphic asset, wordmark, layout choice, and behavioral rule inside World Browser belongs exclusively to its author. Think of how fiercely Nintendo guards every character silhouette, soundtrack cue, menu sound, and official distribution channel: World Browser applies that exact zero-compromise posture toward unauthorized copying, cloning, or re-uploading. When a creator builds software from scratch and shapes every screen by hand, casual assumption of public ownership is a direct collision with authorship.</p>
+          <p>Creators are openly welcome to film gameplay-style screen captures, walkthroughs, speed tests, privacy breakdowns, and reaction videos featuring World Browser. Recording a review or tutorial video on YouTube or X helps viewers see how the ephemeral session works in real time, provided the footage shows genuine usage and does not pretend to be an official release hub or bundle altered executables.</p>
+          <p>Using World Browser or any of its visual identity outside personal non-commercial use and legitimate video coverage without explicit permission from the author is strictly off-limits. Nobody may repackage the browser into third-party installers, mirror binaries on random file lockers, or slap the World Browser emblem onto an unrelated launcher.</p>
+          <p>Why does strict protection matter so much? Because unverified builds break trust immediately. If someone alters a build behind closed doors, disables memory cache behavior, changes SOCKS5 proxy flags, or leaves temporary directories behind while keeping the World Browser badge, unsuspecting users blame the browser for breaches caused by an unauthorized copy.</p>
+          <p>Brand consistency is another pillar of protection. Just as iconic game franchises lose identity when bootleg cartridges flood flea markets, a browser loses clarity when copycat websites or cloned repositories circulate without consent. Keeping authority centralized in one hand ensures every official notice, update, and visual asset carries unambiguous origin.</p>
+          <p>When boundaries are crossed without permission, enforcement is deliberate and thorough. Infringing pages, repositories, video uploads containing tampered links, or unauthorized mirrors can be reported directly to hosting providers, code platforms, video platforms, and domain registrars.</p>
+          <p>Beyond platform takedowns, unauthorized exploitation can trigger formal cease-and-desist notices and legal claims for copyright infringement, injunctive relief, legal costs, and damages under applicable law. Ignoring warnings turns a preventable mistake into a costly dispute.</p>
+          <p>If you want permission for a special integration, showcase, partnership, or redistribution request—or if you spot someone infringing World Browser—reach out directly to tocidevs@gmail.com before taking action.</p>`
+        },
+        {
+          title: "Page 2 — Videos, Reviews & Content Creation Rules",
+          body: `<h3>Page 2 — Videos, Reviews &amp; Content Creation Rules</h3>
+          <p>Independent creators are encouraged to record honest demonstrations, reviews, speed comparisons, privacy explanations, and walkthroughs featuring World Browser. Sharing real-world impressions on YouTube, X, or other video platforms helps people understand how ephemeral browsing behaves when closing a window and routing traffic through the Tor SOCKS5 proxy when configured.</p>
+          <p>To keep video coverage helpful and safe for viewers, creators must never bundle modified executables, repackaged installers, or deceptive download links disguised as official World Browser releases. Always describe features accurately and avoid claiming official endorsement or partnership unless granted in writing by the author.</p>
+          <p>Using footage of World Browser to promote clones, malware-laced installers, or unauthorized mirrors violates these terms and may result in takedown reports submitted to the video platform and hosting providers.</p>`
+        },
+        {
+          title: "Page 3 — Prohibition on Repackaging & Unofficial Mirrors",
+          body: `<h3>Page 3 — Prohibition on Repackaging &amp; Unofficial Mirrors</h3>
+          <p>Repackaging World Browser into third-party installers, uploading binaries to arbitrary file lockers, cloning source code or web pages into unauthorized repositories, or distributing modified builds without explicit written consent is prohibited.</p>
+          <p>Unofficial mirrors create serious risks because users cannot verify whether an altered build modified proxy settings, disabled memory caching, left temporary directories on disk, or introduced unwanted changes while retaining the World Browser name and appearance.</p>
+          <p>Centralizing distribution and keeping visual and technical origin clear protects users and preserves the integrity of the project.</p>`
+        },
+        {
+          title: "Page 4 — Visual Identity, Wordmark & Icon Protection",
+          body: `<h3>Page 4 — Visual Identity, Wordmark &amp; Icon Protection</h3>
+          <p>The World Browser wordmark, globe icon, interface structure, layout hierarchy, and visual styling belong to the project author. Reusing these assets for unrelated launchers, copycat websites, or misleading software without permission is not allowed.</p>
+          <p>Maintaining consistent visual identity prevents confusion between authentic World Browser releases and unrelated or unauthorized projects.</p>`
+        },
+        {
+          title: "Page 5 — Ephemeral Session & Proxy Integrity",
+          body: `<h3>Page 5 — Ephemeral Session &amp; Proxy Integrity</h3>
+          <p>World Browser is designed around clear ephemeral session behavior: avoiding persistent cookies across sessions, keeping HTTP cache in memory rather than writing persistent cache files to disk, removing isolated temporary directories when closing, and routing traffic through the local Tor SOCKS5 proxy (127.0.0.1:9150) when active.</p>
+          <p>Altering these mechanisms in unofficial copies while presenting them as World Browser misleads users and undermines trust in the software's privacy design.</p>`
+        },
+        {
+          title: "Page 6 — Misrepresentation & Impersonation",
+          body: `<h3>Page 6 — Misrepresentation &amp; Impersonation</h3>
+          <p>No person, website, account, or organization may claim official affiliation, sponsorship, or authorship of World Browser without prior permission from the author at tocidevs@gmail.com.</p>
+          <p>Impersonation or false claims of official status deceive users and harm the credibility of legitimate communications and releases.</p>`
+        },
+        {
+          title: "Page 7 — Reporting Infringement & Abuse",
+          body: `<h3>Page 7 — Reporting Infringement &amp; Abuse</h3>
+          <p>If you discover cloned pages, unauthorized mirrors, tampered downloads, or misuse of World Browser assets, please send the relevant URLs, screenshots, and details to tocidevs@gmail.com.</p>
+          <p>Clear documentation helps identify unauthorized copies quickly and supports accurate notices to platforms and service providers.</p>`
+        },
+        {
+          title: "Page 8 — Platform Takedowns & Notices",
+          body: `<h3>Page 8 — Platform Takedowns &amp; Notices</h3>
+          <p>Unauthorized copies, infringing repositories, deceptive pages, or abusive uploads may be reported to web hosts, code hosting platforms, video platforms, and domain registrars under their respective abuse and copyright policies.</p>
+          <p>Enforcement actions are pursued carefully to address unauthorized distribution and protect the author's rights.</p>`
+        },
+        {
+          title: "Page 9 — Legal Remedies & Consequences",
+          body: `<h3>Page 9 — Legal Remedies &amp; Consequences</h3>
+          <p>Unauthorized copying, distribution, cloning, or commercial exploitation of World Browser without permission may result in formal cease-and-desist notices and legal claims for copyright infringement, injunctive relief, costs, and damages under applicable laws.</p>
+          <p>Addressing permission questions in advance avoids unnecessary disputes and legal exposure.</p>`
+        },
+        {
+          title: "Page 10 — Permission Requests & Official Contact",
+          body: `<h3>Page 10 — Permission Requests &amp; Official Contact</h3>
+          <p>For questions about these copyright rules, requests for special permissions, partnerships, or reports of unauthorized use involving World Browser, contact tocidevs@gmail.com.</p>
+          <p>Please reach out before distributing, integrating, or reusing World Browser materials outside permitted personal and honest video coverage.</p>`
+        }
+      ],
+      es: [
+        {
+          title: "Página 1 — Soberanía Estricta de Propiedad Intelectual sobre World Browser",
+          body: `<h3>Página 1 — Soberanía Estricta de Propiedad Intelectual sobre World Browser</h3>
+          <p>Cada línea de código, recurso gráfico, logotipo, decisión de diseño y regla de comportamiento dentro de World Browser pertenece exclusivamente a su autor. Al igual que Nintendo protege con firmeza cada silueta de personaje, pista musical, sonido de menú y canal oficial de distribución, World Browser mantiene una postura estricta frente a la copia no autorizada, la clonación o la resubida sin permiso. Cuando se crea software desde cero y se cuida cada pantalla, asumir que es de dominio público sin autorización choca directamente con la autoría.</p>
+          <p>Los creadores pueden grabar capturas de pantalla, recorridos, pruebas de velocidad, explicaciones de privacidad y reseñas mostrando World Browser en funcionamiento. Hacer un video de demostración o tutorial en YouTube o X ayuda a mostrar cómo opera la sesión efímera en tiempo real, siempre que refleje el uso real y no simule ser un centro oficial de descargas ni incluya ejecutables alterados.</p>
+          <p>Usar World Browser o su identidad visual fuera del uso personal no comercial y de la cobertura legítima en video sin permiso explícito del autor está prohibido. Nadie puede reempaquetar el navegador en instaladores de terceros, subir binarios a servidores de archivos o colocar el emblema de World Browser en un lanzador ajeno.</p>
+          <p>¿Por qué importa tanto esta protección? Porque las compilaciones no verificadas rompen la confianza de inmediato. Si alguien altera una versión a escondidas, desactiva la caché en memoria, cambia la configuración del proxy SOCKS5 o deja carpetas temporales sin borrar manteniendo la marca de World Browser, los usuarios culpan al navegador por fallos de una copia no autorizada.</p>
+          <p>La coherencia de marca es otro pilar fundamental. Así como una franquicia pierde claridad cuando circulan copias falsas sin control, un navegador pierde identidad cuando aparecen sitios o repositorios clonados sin consentimiento. Mantener el origen claro garantiza que cada aviso y recurso tenga procedencia inequívoca.</p>
+          <p>Cuando se cruzan estos límites sin permiso, se pueden enviar reportes a proveedores de alojamiento, plataformas de código, plataformas de video y registros de dominios.</p>
+          <p>Además de las retiradas en plataformas, el uso no autorizado puede dar lugar a avisos formales de cese y desistimiento y a acciones legales por infracción de derechos de autor conforme a la ley aplicable.</p>
+          <p>Si deseas solicitar permiso para una integración, muestra, colaboración o redistribución —o si detectas un uso no autorizado—, escribe directamente a tocidevs@gmail.com.</p>`
+        },
+        {
+          title: "Página 2 — Reglas para Videos, Reseñas y Creación de Contenido",
+          body: `<h3>Página 2 — Reglas para Videos, Reseñas y Creación de Contenido</h3>
+          <p>Los creadores independientes pueden grabar demostraciones honestas, reseñas, comparativas, pruebas y tutoriales sobre World Browser. Mostrar cómo funciona la sesión efímera o el enrutamiento por proxy SOCKS5 cuando está activo ayuda a la comunidad a conocer el proyecto.</p>
+          <p>En los videos no deben incluirse instaladores modificados, archivos alterados ni enlaces engañosos que se hagan pasar por lanzamientos oficiales, ni afirmarse afiliación oficial sin permiso por escrito del autor.</p>`
+        },
+        {
+          title: "Página 3 — Prohibición de Reempaquetado y Espejos No Oficiales",
+          body: `<h3>Página 3 — Prohibición de Reempaquetado y Espejos No Oficiales</h3>
+          <p>Está prohibido reempaquetar World Browser en instaladores de terceros, subir ejecutables a servidores de archivos aleatorios, clonar repositorios o páginas sin permiso o redistribuir versiones modificadas sin autorización explícita.</p>
+          <p>Los espejos no oficiales representan un riesgo para los usuarios, ya que no permiten verificar si se alteraron los ajustes de red, la caché en memoria o la limpieza de archivos temporales.</p>`
+        },
+        {
+          title: "Página 4 — Protección de Identidad Visual, Marca e Íconos",
+          body: `<h3>Página 4 — Protección de Identidad Visual, Marca e Íconos</h3>
+          <p>El logotipo de World Browser, el ícono del globo, la estructura de la interfaz y la paleta visual pertenecen a su autor. No pueden reutilizarse en lanzadores ajenos, sitios clonados o programas sin relación sin autorización previa.</p>`
+        },
+        {
+          title: "Página 5 — Integridad de Sesión Efímera y Proxy",
+          body: `<h3>Página 5 — Integridad de Sesión Efímera y Proxy</h3>
+          <p>World Browser está diseñado para sesiones efímeras: sin cookies persistentes entre sesiones, con caché HTTP en memoria en lugar de almacenarla en disco, eliminando la carpeta temporal aislada al cerrar y enrutando el tráfico por el proxy local SOCKS5 de Tor (127.0.0.1:9150) cuando está configurado.</p>
+          <p>Modificar estos comportamientos en copias no autorizadas afecta la transparencia y confianza del proyecto.</p>`
+        },
+        {
+          title: "Página 6 — Suplantación y Representación Engañosa",
+          body: `<h3>Página 6 — Suplantación y Representación Engañosa</h3>
+          <p>Ningún tercero puede atribuirse la autoría de World Browser ni afirmar respaldos, alianzas o canales oficiales sin contar con autorización previa de tocidevs@gmail.com.</p>`
+        },
+        {
+          title: "Página 7 — Reporte de Infracciones y Abuso",
+          body: `<h3>Página 7 — Reporte de Infracciones y Abuso</h3>
+          <p>Si encuentras sitios clonados, descargas modificadas, espejos no autorizados o usos indebidos de recursos de World Browser, envía los enlaces y detalles a tocidevs@gmail.com.</p>`
+        },
+        {
+          title: "Página 8 — Avisos y Retiradas en Plataformas",
+          body: `<h3>Página 8 — Avisos y Retiradas en Plataformas</h3>
+          <p>Los usos no autorizados pueden notificarse ante proveedores de alojamiento, plataformas de código, plataformas de video y registradores conforme a sus políticas aplicables.</p>`
+        },
+        {
+          title: "Página 9 — Consecuencias Legales",
+          body: `<h3>Página 9 — Consecuencias Legales</h3>
+          <p>La copia, redistribución, clonación o explotación no autorizada de World Browser puede dar lugar a requerimientos de cese y desistimiento y a las acciones legales correspondientes por infracción de derechos de autor.</p>`
+        },
+        {
+          title: "Página 10 — Solicitud de Permisos y Contacto Oficial",
+          body: `<h3>Página 10 — Solicitud de Permisos y Contacto Oficial</h3>
+          <p>Para consultas sobre estos términos de derechos de autor, solicitudes de permisos o reportes de infracción relacionados con World Browser, contacta a tocidevs@gmail.com.</p>`
+        }
+      ]
+    };
+
+    const uiText = {
+      en: {
+        navHome: "Home", navAbout: "About", navTor: "How Tor Works",
+        navPrivacy: "Zero Data & Cookies", navCopyright: "Copyright", navContact: "Contact",
+        heroTitle: "Thank You for Installing<br />World Browser.",
+        heroSubtitle: "Browse with privacy and explore freely. World Browser is built to leave no persistent session data behind when closed and routes traffic through the Tor SOCKS5 proxy when active.",
+        heroBtnAbout: "About", heroBtnTor: "How Tor Works", heroBtnPrivacy: "Zero Data & Cookies", heroBtnCopyright: "Copyright & Rules",
+        pageLabel: "Page", ofLabel: "of", prevPage: "← Previous Page", nextPage: "Next Page →",
+        creatorTitle: "Creator Social Media:",
+        footerCopyrightBtn: "© World Browser Copyright — Click here for details on videos, permissions & consequences."
+      },
+      es: {
+        navHome: "Inicio", navAbout: "Acerca de", navTor: "Cómo funciona Tor",
+        navPrivacy: "Cero Datos y Cookies", navCopyright: "Derechos de Autor", navContact: "Contacto",
+        heroTitle: "Gracias por Instalar<br />World Browser.",
+        heroSubtitle: "Navega con privacidad y explora libremente. World Browser está diseñado para no dejar datos persistentes al cerrar y enruta el tráfico por el proxy SOCKS5 de Tor cuando está activo.",
+        heroBtnAbout: "Acerca de", heroBtnTor: "Cómo funciona Tor", heroBtnPrivacy: "Cero Datos y Cookies", heroBtnCopyright: "Derechos y Reglas",
+        pageLabel: "Página", ofLabel: "de", prevPage: "← Página anterior", nextPage: "Página siguiente →",
+        creatorTitle: "Redes del creador:",
+        footerCopyrightBtn: "© Derechos de Autor de World Browser — Haz clic aquí para ver reglas de videos, permisos y consecuencias."
+      }
+    };
+
+    let currentLang = "en";
+    let currentLegalPage = 0;
+
+    function buildPageButtons() {
+      const wrap = document.getElementById("legalPageNumbers");
+      const pages = legalPagesData[currentLang] || legalPagesData.en;
+      wrap.innerHTML = "";
+      pages.forEach((_, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "page-num-btn" + (idx === currentLegalPage ? " active" : "");
+        btn.textContent = String(idx + 1);
+        btn.onclick = () => renderLegalPage(idx);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderLegalPage(index) {
+      const pages = legalPagesData[currentLang] || legalPagesData.en;
+      const t = uiText[currentLang];
+      currentLegalPage = Math.max(0, Math.min(index, pages.length - 1));
+      const page = pages[currentLegalPage];
+      document.getElementById("legalPageTitle").textContent = page.title;
+      document.getElementById("legalPageBody").innerHTML = page.body;
+      document.getElementById("legalPageCounter").textContent = `${t.pageLabel} ${currentLegalPage + 1} ${t.ofLabel} ${pages.length}`;
+      document.getElementById("btnPrevLegalPage").textContent = t.prevPage;
+      document.getElementById("btnNextLegalPage").textContent = t.nextPage;
+      document.getElementById("btnPrevLegalPage").disabled = currentLegalPage === 0;
+      document.getElementById("btnNextLegalPage").disabled = currentLegalPage === pages.length - 1;
+      buildPageButtons();
+    }
+
+    function changeLegalPage(delta) {
+      renderLegalPage(currentLegalPage + delta);
+    }
+
+    function setLang(lang) {
+      currentLang = lang === "es" ? "es" : "en";
+      document.documentElement.lang = currentLang;
+      document.getElementById("btnLangEn").classList.toggle("active", currentLang === "en");
+      document.getElementById("btnLangEs").classList.toggle("active", currentLang === "es");
+      const t = uiText[currentLang];
+      document.getElementById("navHome").textContent = t.navHome;
+      document.getElementById("navAbout").textContent = t.navAbout;
+      document.getElementById("navTor").textContent = t.navTor;
+      document.getElementById("navPrivacy").textContent = t.navPrivacy;
+      document.getElementById("navCopyright").textContent = t.navCopyright;
+      document.getElementById("navContact").textContent = t.navContact;
+      document.getElementById("heroTitle").innerHTML = t.heroTitle;
+      document.getElementById("heroSubtitle").textContent = t.heroSubtitle;
+      document.getElementById("heroBtnAbout").textContent = t.heroBtnAbout;
+      document.getElementById("heroBtnTor").textContent = t.heroBtnTor;
+      document.getElementById("heroBtnPrivacy").textContent = t.heroBtnPrivacy;
+      document.getElementById("heroBtnCopyright").textContent = t.heroBtnCopyright;
+      document.getElementById("creatorTitle").textContent = t.creatorTitle;
+      document.getElementById("footerCopyrightBtn").textContent = t.footerCopyrightBtn;
+      renderLegalPage(currentLegalPage);
+    }
+
+    function showRoute(route) {
+      document.querySelectorAll(".subpage-view").forEach(el => el.classList.add("hidden"));
+      document.getElementById("view-home").classList.toggle("hidden", route !== "home");
+      const target = document.getElementById(`view-${route}`);
+      if (target && route !== "home") target.classList.remove("hidden");
+      document.querySelectorAll(".nav-links button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.route === route);
+      });
+    }
+
+    document.querySelectorAll("[data-route]").forEach(el => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        showRoute(el.dataset.route);
+      });
+    });
+
+    setLang("en");
+  </script>
+</body>
+</html>
