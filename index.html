@@ -95,6 +95,31 @@
       color: var(--white); text-align: center; padding: 72px 24px 80px;
     }
 
+    /* Pantalla gris al 50% de transparencia con los textos y el botón */
+    .grey-overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background-color: rgba(128, 128, 128, 0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: var(--white);
+    }
+
+    .grey-overlay-panel {
+      max-width: 720px;
+      width: 100%;
+      background-color: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 18px;
+      padding: 36px 28px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
     .hero-container { max-width: 780px; margin: 0 auto; }
     .hero-logo-box {
       display: inline-flex; align-items: center; justify-content: center;
@@ -103,8 +128,10 @@
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
     }
     .hero-logo-box img { height: 54px; width: auto; object-fit: contain; }
+    .grey-overlay-panel h1,
     .hero-section h1 { font-size: clamp(2.1rem, 4.8vw, 3.4rem); font-weight: 300; line-height: 1.2; margin-bottom: 16px; }
-    .hero-section p { font-size: 1.1rem; color: #dbeafe; max-width: 620px; margin: 0 auto 28px; }
+    .grey-overlay-panel p,
+    .hero-section p { font-size: 1.1rem; color: #f1f5f9; max-width: 620px; margin: 0 auto 28px; }
     .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 
     .btn-page-link {
@@ -113,6 +140,43 @@
       font-size: 0.92rem; cursor: pointer; text-decoration: none;
     }
     .btn-page-link:hover { background-color: var(--white); color: var(--blue-dark); }
+
+    .hero-continue-wrap {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-continue-browser,
+    .btn-download-browser,
+    .btn-close-overlay {
+      background-color: var(--green-bright);
+      border: 2px solid var(--green-bright);
+      color: var(--blue-dark);
+      font-family: inherit;
+      padding: 13px 32px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.35);
+      transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-continue-browser:hover,
+    .btn-download-browser:hover,
+    .btn-close-overlay:hover {
+      background-color: var(--green-main);
+      border-color: var(--white);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
 
     .subpage-view {
       flex: 1 0 auto; background: linear-gradient(180deg, #f4fbf7 0%, #ffffff 45%);
@@ -239,21 +303,73 @@
     </div>
   </header>
 
+  <!-- Pantalla gris 50% transparente con textos y botones -->
+  <div class="grey-overlay-screen" id="greyOverlayScreen">
+    <div class="grey-overlay-panel">
+      <div id="overlayInstalledBlock">
+        <h1 id="overlayInstalledTitle">Thank You for Installing<br />World Browser.</h1>
+        <p id="overlayInstalledSubtitle">
+          Browse with privacy and explore freely. World Browser is built to leave no persistent session data behind when closed and routes traffic through the Tor SOCKS5 proxy when active.
+        </p>
+        <div class="hero-continue-wrap">
+          <button type="button" class="btn-continue-browser" id="overlayBtnContinue" onclick="openCustomBrowser()">
+            Continue →
+          </button>
+        </div>
+      </div>
+
+      <div id="overlayNotInstalledBlock" class="hidden">
+        <h1 id="overlayMissingTitle">¡Upps! parece que no tienes World Browser. ¡Instálalo!</h1>
+        <p id="overlayMissingSubtitle">
+          Estás visitando esta página desde otro navegador. Descarga e instala World Browser para navegar con sesiones efímeras y enrutamiento privado por Tor.
+        </p>
+        <div class="hero-continue-wrap">
+          <a href="World-Browser-Setup.exe" download="World-Browser-Setup.exe" class="btn-download-browser" id="overlayBtnDownload">
+            ⬇ Download
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="view-home">
     <section class="hero-section">
       <div class="hero-container">
         <div class="hero-logo-box">
           <img src="World.png" alt="World Browser Logo" />
         </div>
-        <h1 id="heroTitle">Thank You for Installing<br />World Browser.</h1>
-        <p id="heroSubtitle">
-          Browse with privacy and explore freely. World Browser is built to leave no persistent session data behind when closed and routes traffic through the Tor SOCKS5 proxy when active.
-        </p>
+
+        <div id="installedBlock">
+          <h1 id="heroTitle">Thank You for Installing<br />World Browser.</h1>
+          <p id="heroSubtitle">
+            Browse with privacy and explore freely. World Browser is built to leave no persistent session data behind when closed and routes traffic through the Tor SOCKS5 proxy when active.
+          </p>
+        </div>
+
+        <div id="notInstalledBlock" class="hidden">
+          <h1 id="missingTitle">¡Upps! parece que no tienes World Browser. ¡Instálalo!</h1>
+          <p id="missingSubtitle">
+            Estás visitando esta página desde otro navegador. Descarga e instala World Browser para navegar con sesiones efímeras y enrutamiento privado por Tor.
+          </p>
+        </div>
+
         <div class="hero-actions">
           <button type="button" data-route="about" class="btn-page-link" id="heroBtnAbout">About</button>
           <button type="button" data-route="tor" class="btn-page-link" id="heroBtnTor">How Tor Works</button>
           <button type="button" data-route="privacy" class="btn-page-link" id="heroBtnPrivacy">Zero Data &amp; Cookies</button>
           <button type="button" data-route="copyright" class="btn-page-link" id="heroBtnCopyright">Copyright &amp; Rules</button>
+        </div>
+
+        <div class="hero-continue-wrap" id="continueWrap">
+          <button type="button" class="btn-continue-browser" id="heroBtnContinue" onclick="openCustomBrowser()">
+            Continue →
+          </button>
+        </div>
+
+        <div class="hero-continue-wrap hidden" id="downloadWrap">
+          <a href="World-Browser-Setup.exe" download="World-Browser-Setup.exe" class="btn-download-browser" id="heroBtnDownload">
+            ⬇ Download
+          </a>
         </div>
       </div>
     </section>
@@ -497,7 +613,11 @@
         navPrivacy: "Zero Data & Cookies", navCopyright: "Copyright", navContact: "Contact",
         heroTitle: "Thank You for Installing<br />World Browser.",
         heroSubtitle: "Browse with privacy and explore freely. World Browser is built to leave no persistent session data behind when closed and routes traffic through the Tor SOCKS5 proxy when active.",
+        missingTitle: "Oops! It looks like you don't have World Browser. Install it!",
+        missingSubtitle: "You are viewing this page from another browser. Download and install World Browser to browse with ephemeral sessions and private Tor routing.",
         heroBtnAbout: "About", heroBtnTor: "How Tor Works", heroBtnPrivacy: "Zero Data & Cookies", heroBtnCopyright: "Copyright & Rules",
+        heroBtnContinue: "Continue →",
+        heroBtnDownload: "⬇ Download",
         pageLabel: "Page", ofLabel: "of", prevPage: "← Previous Page", nextPage: "Next Page →",
         creatorTitle: "Creator Social Media:",
         footerCopyrightBtn: "© World Browser Copyright — Click here for details on videos, permissions & consequences."
@@ -507,7 +627,11 @@
         navPrivacy: "Cero Datos y Cookies", navCopyright: "Derechos de Autor", navContact: "Contacto",
         heroTitle: "Gracias por Instalar<br />World Browser.",
         heroSubtitle: "Navega con privacidad y explora libremente. World Browser está diseñado para no dejar datos persistentes al cerrar y enruta el tráfico por el proxy SOCKS5 de Tor cuando está activo.",
+        missingTitle: "¡Upps! parece que no tienes World Browser. ¡Instálalo!",
+        missingSubtitle: "Estás abriendo esta página desde otro navegador. Descarga e instala World Browser para navegar con sesiones efímeras y enrutamiento privado por Tor.",
         heroBtnAbout: "Acerca de", heroBtnTor: "Cómo funciona Tor", heroBtnPrivacy: "Cero Datos y Cookies", heroBtnCopyright: "Derechos y Reglas",
+        heroBtnContinue: "Continuar →",
+        heroBtnDownload: "⬇ Download",
         pageLabel: "Página", ofLabel: "de", prevPage: "← Página anterior", nextPage: "Página siguiente →",
         creatorTitle: "Redes del creador:",
         footerCopyrightBtn: "© Derechos de Autor de World Browser — Haz clic aquí para ver reglas de videos, permisos y consecuencias."
@@ -516,6 +640,25 @@
 
     let currentLang = "en";
     let currentLegalPage = 0;
+
+    function detectWorldBrowser() {
+      const params = new URLSearchParams(window.location.search);
+      const isWorldBrowser =
+        navigator.userAgent.includes("WorldBrowser") ||
+        params.get("wb") === "1";
+
+      document.getElementById("installedBlock").classList.toggle("hidden", !isWorldBrowser);
+      document.getElementById("continueWrap").classList.toggle("hidden", !isWorldBrowser);
+      document.getElementById("overlayInstalledBlock").classList.toggle("hidden", !isWorldBrowser);
+
+      document.getElementById("notInstalledBlock").classList.toggle("hidden", isWorldBrowser);
+      document.getElementById("downloadWrap").classList.toggle("hidden", isWorldBrowser);
+      document.getElementById("overlayNotInstalledBlock").classList.toggle("hidden", isWorldBrowser);
+    }
+
+    function openCustomBrowser() {
+      window.location.href = "https://duckduckgo.com";
+    }
 
     function buildPageButtons() {
       const wrap = document.getElementById("legalPageNumbers");
@@ -564,16 +707,27 @@
       document.getElementById("navContact").textContent = t.navContact;
       document.getElementById("heroTitle").innerHTML = t.heroTitle;
       document.getElementById("heroSubtitle").textContent = t.heroSubtitle;
+      document.getElementById("overlayInstalledTitle").innerHTML = t.heroTitle;
+      document.getElementById("overlayInstalledSubtitle").textContent = t.heroSubtitle;
+      document.getElementById("missingTitle").textContent = t.missingTitle;
+      document.getElementById("missingSubtitle").textContent = t.missingSubtitle;
+      document.getElementById("overlayMissingTitle").textContent = t.missingTitle;
+      document.getElementById("overlayMissingSubtitle").textContent = t.missingSubtitle;
       document.getElementById("heroBtnAbout").textContent = t.heroBtnAbout;
       document.getElementById("heroBtnTor").textContent = t.heroBtnTor;
       document.getElementById("heroBtnPrivacy").textContent = t.heroBtnPrivacy;
       document.getElementById("heroBtnCopyright").textContent = t.heroBtnCopyright;
+      document.getElementById("heroBtnContinue").textContent = t.heroBtnContinue;
+      document.getElementById("overlayBtnContinue").textContent = t.heroBtnContinue;
+      document.getElementById("heroBtnDownload").textContent = t.heroBtnDownload;
+      document.getElementById("overlayBtnDownload").textContent = t.heroBtnDownload;
       document.getElementById("creatorTitle").textContent = t.creatorTitle;
       document.getElementById("footerCopyrightBtn").textContent = t.footerCopyrightBtn;
       renderLegalPage(currentLegalPage);
     }
 
     function showRoute(route) {
+      document.getElementById("greyOverlayScreen").classList.add("hidden");
       document.querySelectorAll(".subpage-view").forEach(el => el.classList.add("hidden"));
       document.getElementById("view-home").classList.toggle("hidden", route !== "home");
       const target = document.getElementById(`view-${route}`);
@@ -590,6 +744,7 @@
       });
     });
 
+    detectWorldBrowser();
     setLang("en");
   </script>
 </body>
