@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>World Browser</title>
+  <title>Thanks! - World Browser</title>
   <link rel="icon" type="image/png" href="world-icon.png" />
   <style>
     :root {
@@ -671,13 +671,9 @@
     let currentLegalPage = 0;
 
     function detectWorldBrowser() {
-      const params = new URLSearchParams(window.location.search);
-      const path = window.location.pathname.toLowerCase();
+      const SECRET_KEY = "WB-ACCESS-2026";
       const isWorldBrowser =
-        navigator.userAgent.includes("WorldBrowser") ||
-        params.get("wb") === "1" ||
-        path.endsWith("/wbt") ||
-        path.endsWith("/wbt/");
+        Boolean(window.wbAuth && window.wbAuth.key === SECRET_KEY);
 
       document.getElementById("installedBlock").classList.toggle("hidden", !isWorldBrowser);
       document.getElementById("continueWrap").classList.toggle("hidden", !isWorldBrowser);
