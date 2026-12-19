@@ -672,9 +672,12 @@
 
     function detectWorldBrowser() {
       const params = new URLSearchParams(window.location.search);
+      const path = window.location.pathname.toLowerCase();
       const isWorldBrowser =
         navigator.userAgent.includes("WorldBrowser") ||
-        params.get("wb") === "1";
+        params.get("wb") === "1" ||
+        path.endsWith("/wbt") ||
+        path.endsWith("/wbt/");
 
       document.getElementById("installedBlock").classList.toggle("hidden", !isWorldBrowser);
       document.getElementById("continueWrap").classList.toggle("hidden", !isWorldBrowser);
@@ -785,4 +788,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
