@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thanks! - World Browser</title>
+  <title>World Browser</title>
   <link rel="icon" type="image/png" href="world-icon.png" />
   <style>
     :root {
@@ -685,7 +685,11 @@
     }
 
     function openCustomBrowser() {
-      window.location.href = "https://duckduckgo.com";
+      if (window.api && typeof window.api.goHome === "function") {
+        window.api.goHome();
+        return;
+      }
+      window.location.href = "home.html";
     }
 
     function exploreSite() {
