@@ -95,7 +95,6 @@
       color: var(--white); text-align: center; padding: 72px 24px 80px;
     }
 
-    /* Pantalla gris al 50% de transparencia con los textos y el botón */
     .grey-overlay-screen {
       position: fixed;
       inset: 0;
@@ -175,6 +174,28 @@
       background-color: var(--green-main);
       border-color: var(--white);
       color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    .btn-explore-browser {
+      background-color: rgba(255, 255, 255, 0.12);
+      border: 2px solid var(--white);
+      color: var(--white);
+      font-family: inherit;
+      padding: 13px 28px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-explore-browser:hover {
+      background-color: var(--white);
+      color: var(--blue-dark);
       transform: translateY(-2px);
     }
 
@@ -315,6 +336,9 @@
           <button type="button" class="btn-continue-browser" id="overlayBtnContinue" onclick="openCustomBrowser()">
             Continue →
           </button>
+          <button type="button" class="btn-explore-browser" id="overlayBtnExplore" onclick="exploreSite()">
+            Explorar
+          </button>
         </div>
       </div>
 
@@ -363,6 +387,9 @@
         <div class="hero-continue-wrap" id="continueWrap">
           <button type="button" class="btn-continue-browser" id="heroBtnContinue" onclick="openCustomBrowser()">
             Continue →
+          </button>
+          <button type="button" class="btn-explore-browser" id="heroBtnExplore" onclick="exploreSite()">
+            Explorar
           </button>
         </div>
 
@@ -617,6 +644,7 @@
         missingSubtitle: "You are viewing this page from another browser. Download and install World Browser to browse with ephemeral sessions and private Tor routing.",
         heroBtnAbout: "About", heroBtnTor: "How Tor Works", heroBtnPrivacy: "Zero Data & Cookies", heroBtnCopyright: "Copyright & Rules",
         heroBtnContinue: "Continue →",
+        heroBtnExplore: "Explore",
         heroBtnDownload: "⬇ Download",
         pageLabel: "Page", ofLabel: "of", prevPage: "← Previous Page", nextPage: "Next Page →",
         creatorTitle: "Creator Social Media:",
@@ -631,6 +659,7 @@
         missingSubtitle: "Estás abriendo esta página desde otro navegador. Descarga e instala World Browser para navegar con sesiones efímeras y enrutamiento privado por Tor.",
         heroBtnAbout: "Acerca de", heroBtnTor: "Cómo funciona Tor", heroBtnPrivacy: "Cero Datos y Cookies", heroBtnCopyright: "Derechos y Reglas",
         heroBtnContinue: "Continuar →",
+        heroBtnExplore: "Explorar",
         heroBtnDownload: "⬇ Download",
         pageLabel: "Página", ofLabel: "de", prevPage: "← Página anterior", nextPage: "Página siguiente →",
         creatorTitle: "Redes del creador:",
@@ -658,6 +687,11 @@
 
     function openCustomBrowser() {
       window.location.href = "https://duckduckgo.com";
+    }
+
+    function exploreSite() {
+      document.getElementById("greyOverlayScreen").classList.add("hidden");
+      showRoute("home");
     }
 
     function buildPageButtons() {
@@ -718,7 +752,9 @@
       document.getElementById("heroBtnPrivacy").textContent = t.heroBtnPrivacy;
       document.getElementById("heroBtnCopyright").textContent = t.heroBtnCopyright;
       document.getElementById("heroBtnContinue").textContent = t.heroBtnContinue;
+      document.getElementById("heroBtnExplore").textContent = t.heroBtnExplore;
       document.getElementById("overlayBtnContinue").textContent = t.heroBtnContinue;
+      document.getElementById("overlayBtnExplore").textContent = t.heroBtnExplore;
       document.getElementById("heroBtnDownload").textContent = t.heroBtnDownload;
       document.getElementById("overlayBtnDownload").textContent = t.heroBtnDownload;
       document.getElementById("creatorTitle").textContent = t.creatorTitle;
@@ -749,3 +785,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
